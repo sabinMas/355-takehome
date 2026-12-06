@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useContext } from 'react';
+import { ApplicationsContext } from '../ApplicationsContext';
 
 /**
  * Fetch the applications once and report the three things a caller needs:
@@ -10,34 +11,7 @@ import { useEffect, useState } from 'react';
  * changes.
  */
 export default function useApplications() {
-	const [applications, setApplications] = useState([]);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState(null);
-
-	useEffect(() => {
-		// React runs effects twice in development to surface exactly this kind of
-		// bug. Without the controller, two requests race and the slower one wins.
-		const controller = new AbortController();
-
-		fetch('/applications.json', { signal: controller.signal })
-			.then((response) => {
-				// fetch only rejects on a network failure — a 404 still resolves,
-				// so the status has to be checked by hand.
-				if (!response.ok) throw new Error(`Could not load applications (${response.status})`);
-				return response.json();
-			})
-			.then((data) => {
-				setApplications(data);
-				setLoading(false);
-			})
-			.catch((problem) => {
-				if (problem.name === 'AbortError') return;
-				setError(problem.message);
-				setLoading(false);
-			});
-
-		return () => controller.abort();
-	}, []);
-
-	return { applications, loading, error };
+	const store = useContext(ApplicationsContext);
+	if (!store) throw new Error('useApplications must be used inside ApplicationsProvider');
+	return store;
 }
