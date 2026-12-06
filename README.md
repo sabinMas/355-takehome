@@ -1,8 +1,4 @@
-# Job Application Tracker — Take-Home #4 starter
-
-This branch is **take-home #3, finished**.
-
-Full instructions and the grading rubric: <https://go.prmf.org/355/takehomes/4>
+A React app for tracking the jobs I've applied for. I can add, edit and delete applications, filter and search them, and everything is still there after a reload.
 
 ## Run it
 
@@ -11,18 +7,22 @@ npm install
 npm run dev
 ```
 
-## What you are given
+## Pages
 
-- Everything from take-home #3, working
+- `/` shows the list with a summary, status filter and search
+- `/applications/new` adds an application
+- `/applications/:id` shows the details, with edit and delete
+- `/applications/:id/edit` edits an application
 
-## What you add
+## Validation
 
-- Put the applications in a shared store (context + reducer)
-- Build one controlled form that both adds and edits
-- Validate required fields and at least one format rule
-- Persist changes so they survive a reload
+- Company, role and applied date are required
+- Applied date can't be in the future
+- Posting URL is optional, but if given it must start with `http://` or `https://`
 
----
+## Dev decisions
 
-Push your work to **your own private repository** and add
-**@joshbarcher** as a collaborator. Do not push to this one.
+- Errors are worked out from the form values on every render instead of being stored, and a message only shows after a field was visited or submit was tried.
+- Applications are saved to `localStorage`. If nothing usable is saved, including corrupt data, the starting data is fetched instead.
+- Delete asks for confirmation, then goes back to the list.
+
