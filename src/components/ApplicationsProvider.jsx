@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { ApplicationsContext } from '../ApplicationsContext';
 import ApplicationsReducer from '../ApplicationsReducer';
+import { loadApplications, saveApplications } from '../storage';
 
 /**
  * Holds the applications once, near the root, for every page to share.
@@ -11,18 +12,24 @@ import ApplicationsReducer from '../ApplicationsReducer';
 
 // Absolute, so it resolves the same from every route.
 const APPLICATIONS_URL = '/applications.json';
-
-const initialState = { applications: [], loading: true, error: null };
+function createInitialState() {
+	const saved = loadApplications();
+	return { applications: saved ?? [], loading: saved === null, error: null };
+}
 
 export default function ApplicationsProvider({ children }) {
-	const [state, dispatch] = useReducer(ApplicationsReducer, initialState);
+	const [state, dispatch] = useReducer(ApplicationsReducer, null, createInitialState);
+	const { applications, loading, error } = state;
 
+	// Only fetches on a first visit, or when what was saved could not be used.
 	useEffect(() => {
+		if (!loading) return;
 
 		const controller = new AbortController();
 
 		fetch(APPLICATIONS_URL, { signal: controller.signal })
 			.then((response) => {
+			
 				if (!response.ok) throw new Error(`Could not load applications (${response.status})`);
 				return response.json();
 			})
@@ -33,7 +40,11 @@ export default function ApplicationsProvider({ children }) {
 			});
 
 		return () => controller.abort();
-	}, []);
+	}, [loading]);
+
+	useEffect(() => {
+		if (!loading && !error) saveApplications(applications);
+	}, [applications, loading, error]);
 
 	return (
 		<ApplicationsContext.Provider value={{ ...state, dispatch }}>
