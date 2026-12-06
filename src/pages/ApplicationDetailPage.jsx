@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import StatusBadge from '../components/StatusBadge';
 import useApplications from '../hooks/useApplications';
 import { formatDate } from '../statuses';
@@ -7,7 +7,8 @@ export default function ApplicationDetailPage() {
 	// The id comes from the URL, so this page works from a pasted link or a
 	// reload — not just from a click on the list.
 	const { id } = useParams();
-	const { applications, loading, error } = useApplications();
+	const { applications, loading, error, dispatch } = useApplications();
+	const navigate = useNavigate();
 
 	if (loading) return <p className="loading">Loading…</p>;
 	if (error) return <p className="error">{error}</p>;
@@ -25,6 +26,14 @@ export default function ApplicationDetailPage() {
 				</Link>
 			</div>
 		);
+	}
+
+	function handleDelete() {
+		if (!window.confirm(`Delete the ${application.role} application at ${application.company}?`)) {
+			return;
+		}
+		dispatch({ type: 'deleted', id });
+		navigate('/', { replace: true });
 	}
 
 	return (
@@ -71,6 +80,10 @@ export default function ApplicationDetailPage() {
 					<Link className="btn" to={`/applications/${id}/edit`}>
 						Edit
 					</Link>
+					<span className="spacer" />
+					<button type="button" className="btn btn-danger" onClick={handleDelete}>
+						Delete
+					</button>
 				</div>
 			</article>
 		</>
