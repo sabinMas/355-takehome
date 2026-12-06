@@ -20,6 +20,9 @@ export default function Layout() {
 						<NavLink to="/" end className={linkClass}>
 							Applications
 						</NavLink>
+						<NavLink to="/applications/new" className={linkClass}>
+							New application
+						</NavLink>
 					</nav>
 				</div>
 			</header>
