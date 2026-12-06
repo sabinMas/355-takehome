@@ -66,6 +66,12 @@ export default function ApplicationDetailPage() {
 					<dt>Notes</dt>
 					<dd>{application.notes || '—'}</dd>
 				</dl>
+
+				<div className="actions">
+					<Link className="btn" to={`/applications/${id}/edit`}>
+						Edit
+					</Link>
+				</div>
 			</article>
 		</>
 	);

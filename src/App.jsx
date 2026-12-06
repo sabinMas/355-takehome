@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import ApplicationsPage from './pages/ApplicationsPage';
 import ApplicationDetailPage from './pages/ApplicationDetailPage';
 import NewApplicationPage from './pages/NewApplicationPage';
+import EditApplicationPage from './pages/EditApplicationPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 /**
@@ -19,6 +20,7 @@ export default function App() {
 				<Route index element={<ApplicationsPage />} />
 				<Route path="applications/new" element={<NewApplicationPage />} />
 				<Route path="applications/:id" element={<ApplicationDetailPage />} />
+				<Route path="applications/:id/edit" element={<EditApplicationPage />} />
 				<Route path="*" element={<NotFoundPage />} />
 			</Route>
 		</Routes>
